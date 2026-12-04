@@ -1,0 +1,41 @@
+<section id="loop">
+<p class="eyebrow">main.asm · the game loop (argument pushes left out)</p>
+<h2>How one run of the program flows</h2>
+<div class="cols" style="gap:64px">
+<div class="rise" style="flex:0 0 700px">
+<svg width="700" height="600" viewBox="0 0 700 600" aria-label="Flow of the game: Randomize, then ResetScore for a new match, then each round gets both picks, decides the winner and updates the score. If nobody has 3 wins, go back for another round. If someone has 3, show the match banner and ask to play again: yes goes back to ResetScore, no exits.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4A5568"/></marker></defs>
+<g font-family="Inter, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#1B2230">
+<rect x="100" y="4" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="38">Randomize</text>
+<rect x="100" y="80" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="114">ResetScore · new match</text>
+<rect x="100" y="156" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="190">GetPlayerChoice · GetComputerChoice</text>
+<rect x="100" y="232" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="266">ShowChoices · DecideWinner</text>
+<rect x="100" y="308" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="342">ShowResult · AddScore · ShowScore</text>
+<rect x="100" y="384" width="480" height="52" rx="10" fill="#F6E7C8" stroke="#8A5A12" stroke-width="3"/><text x="340" y="418" font-weight="600">Someone has 3 wins?</text>
+<rect x="100" y="460" width="480" height="52" rx="10" fill="#FBFAF6" stroke="#4A5568" stroke-width="2"/><text x="340" y="494">Show the match winner banner</text>
+<rect x="100" y="536" width="480" height="52" rx="10" fill="#F6E7C8" stroke="#8A5A12" stroke-width="3"/><text x="340" y="570" font-weight="600">PlayAgain?   no → ExitProcess</text>
+</g>
+<g stroke="#4A5568" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+<line x1="340" y1="56" x2="340" y2="78"/>
+<line x1="340" y1="132" x2="340" y2="154"/>
+<line x1="340" y1="208" x2="340" y2="230"/>
+<line x1="340" y1="284" x2="340" y2="306"/>
+<line x1="340" y1="360" x2="340" y2="382"/>
+<line x1="340" y1="436" x2="340" y2="458"/>
+<line x1="340" y1="512" x2="340" y2="534"/>
+<path d="M100 410 H44 V182 H96"/>
+<path d="M580 562 H640 V106 H584"/>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#8A5A12">
+<text x="12" y="304">no</text>
+<text x="352" y="454">yes</text>
+<text x="648" y="340">yes</text>
+</g>
+</svg>
+</div>
+<div class="col rise2">
+<p class="code small-code">call _Randomize@0<br><span class="k">matchTop:</span>&nbsp;&nbsp;call ResetScore<br><span class="k">roundTop:</span>&nbsp;&nbsp;call GetPlayerChoice<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;call GetComputerChoice<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;call DecideWinner&nbsp;&nbsp;<span class="c">; eax = 0/1/2</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;call AddScore<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cmp&nbsp;&nbsp;playerWins, WIN_SCORE<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jae&nbsp;&nbsp;playerWonMatch<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cmp&nbsp;&nbsp;compWins, WIN_SCORE<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jae&nbsp;&nbsp;compWonMatch<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jmp&nbsp;&nbsp;roundTop&nbsp;&nbsp;<span class="c">; nobody at 3</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; ...show banner...</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;call PlayAgain&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; eax = 1 yes</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;test eax, eax<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;jnz&nbsp;&nbsp;matchTop</p>
+</div>
+</div>
+<aside>This is the backbone of the program. main seeds the random numbers once, then each match starts by resetting the score. Every round gets both picks, decides the winner, and updates the score. Two compares check whether either side has reached 3. If not, jmp roundTop plays another round. When someone wins, PlayAgain returns 1 for yes, and jnz matchTop starts a new match. The two labels, matchTop and roundTop, are the two loops.</aside>
+</section>

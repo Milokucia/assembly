@@ -1,0 +1,11 @@
+<section id="bugs">
+<p class="eyebrow">From the scrum status log</p>
+<h2>Bugs I hit and how I fixed them</h2>
+<div class="grid">
+<div class="card rise"><h3>Same pick every run</h3><p>Forgot to call Randomize. <span class="fix">Fix: call it once at the start of main.</span></p></div>
+<div class="card rise"><h3>Wrong name printed</h3><p>Indexed the name table by 1. <span class="fix">Fix: entries are DWORDs, so multiply by 4.</span></p></div>
+<div class="card rise2"><h3>Divide overflow crash</h3><p>DIV divides EDX:EAX, and EDX held junk. <span class="fix">Fix: XOR EDX, EDX before DIV.</span></p></div>
+<div class="card rise2"><h3>−1 accepted as a pick</h3><p>JA/JB are unsigned, so −1 looked huge. <span class="fix">Fix: signed JL/JG.</span></p></div>
+</div>
+<aside>Writing a status every few days meant I had a record of real bugs. Forgetting Randomize made the computer predictable. Indexing by 1 instead of 4 printed the wrong names. Not zeroing EDX crashed DIV. And unsigned jumps let -1 through because it looks like a huge number.</aside>
+</section>

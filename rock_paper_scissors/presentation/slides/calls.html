@@ -1,0 +1,27 @@
+<section id="calls">
+<p class="eyebrow">stdcall · how a procedure is called</p>
+<h2>Calling DecideWinner, step by step</h2>
+<div class="cards">
+<div class="card rise">
+<h3>1. Caller pushes</h3>
+<p class="code small-code">push esi&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; computer</span><br>push ebx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; player</span><br>call DecideWinner<br>mov&nbsp;&nbsp;edi, eax <span class="c">; result</span></p>
+<p>Arguments go on the stack, last one first.</p>
+</div>
+<div class="card rise2">
+<h3>2. The stack</h3>
+<div class="stack">
+<p class="slot arg"><span>[ebp+12]</span><span>computer (arg)</span></p>
+<p class="slot arg"><span>[ebp+8]</span><span>player (arg)</span></p>
+<p class="slot"><span>[ebp+4]</span><span>return address</span></p>
+<p class="slot"><span>[ebp]</span><span>old EBP</span></p>
+</div>
+<p>EBP gives each argument a fixed address.</p>
+</div>
+<div class="card rise3">
+<h3>3. Callee returns</h3>
+<p class="code small-code">push ebp<br>mov&nbsp;&nbsp;ebp, esp<br>...&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; EAX = result</span><br>mov&nbsp;&nbsp;esp, ebp<br>pop&nbsp;&nbsp;ebp<br><span class="k">ret&nbsp;&nbsp;8</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; drop 2 args</span></p>
+<p>ret 8 removes the 8 bytes the caller pushed.</p>
+</div>
+</div>
+<aside>All my own procedures use stdcall, like the Fibonacci assignments. The caller pushes the arguments in reverse order and calls. Inside, push ebp and mov ebp, esp set up a frame, so the player is always at ebp+8 and the computer at ebp+12. The answer comes back in EAX, and ret 8 removes the two 4-byte arguments. Irvine32 is different: it takes arguments in registers, like EDX for WriteString and EAX for RandomRange, which is why its names end in @0.</aside>
+</section>

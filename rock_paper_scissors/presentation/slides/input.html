@@ -1,0 +1,17 @@
+<section id="input">
+<p class="eyebrow">player.asm and main.asm</p>
+<h2>Checking input, printing names</h2>
+<div class="cards">
+<div class="card rise">
+<h3>Rejecting bad input</h3>
+<p class="code small-code">call _ReadInt@0<br>jo&nbsp;&nbsp;badInput&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; not a number</span><br>cmp eax, ROCK<br>jl&nbsp;&nbsp;badInput&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">; signed: -1 fails</span><br>cmp eax, SCISSORS<br>jg&nbsp;&nbsp;badInput</p>
+<p>0, 4, −1, letters, a blank line and huge numbers all ask again.</p>
+</div>
+<div class="card rise2">
+<h3>Printing a choice</h3>
+<p class="code small-code">choiceNames dword offset rockStr,<br>&nbsp;&nbsp;offset paperStr, offset scissorsStr<br><br>mov edx, choiceNames[eax*4-4]<br>call _WriteString@0</p>
+<p>Each entry is a 4-byte DWORD, so choice n is at (n − 1) × 4.</p>
+</div>
+</div>
+<aside>ReadInt sets the overflow flag when the input isn’t a number, so JO catches letters and blank lines. Then a signed compare keeps the number between 1 and 3. To print a name, I keep a table of string addresses. Each address is 4 bytes, so I multiply the choice by 4 to find it.</aside>
+</section>
